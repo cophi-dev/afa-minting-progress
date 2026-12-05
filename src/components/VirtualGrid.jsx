@@ -2,7 +2,8 @@ import React, { memo, useMemo } from 'react';
 import NFTCell from './NFTCell';
 import { TOTAL_TOKENS } from '../utils/gridLayout';
 
-const EAGER_IMAGE_COUNT = 120;
+const EAGER_IMAGE_COUNT = 24;
+const HIGH_PRIORITY_IMAGE_COUNT = 2;
 
 const VirtualGrid = memo(({
   visibleRange,
@@ -31,7 +32,6 @@ const VirtualGrid = memo(({
   }, [visibleRange, cellsPerRow, totalTokens, tokenIdList]);
 
   const { startRow } = visibleRange;
-  const eagerCutoff = (visibleTokenIds[0] ?? 0) + EAGER_IMAGE_COUNT;
 
   return (
     <div
@@ -45,7 +45,7 @@ const VirtualGrid = memo(({
         width: gridWidth,
       }}
     >
-      {visibleTokenIds.map((tokenId) => {
+      {visibleTokenIds.map((tokenId, idx) => {
         if (skeleton) {
           return (
             <div
@@ -67,7 +67,8 @@ const VirtualGrid = memo(({
             owner={status?.owner}
             showBayc={showBayc}
             isSelected={selectedTokenId === tokenId}
-            eager={tokenId < eagerCutoff}
+            eager={idx < EAGER_IMAGE_COUNT}
+            highPriority={startRow === 0 && idx < HIGH_PRIORITY_IMAGE_COUNT}
           />
         );
       })}

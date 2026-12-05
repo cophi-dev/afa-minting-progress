@@ -78,7 +78,23 @@ const BlurLookup = ({ open, onClose, mintedIds }) => {
           <div className="blur-result">
             {result.minted ? (
               <>
-                <img className="blur-image" src={`/hires/${result.id}.webp`} onError={(e) => { if (!e.currentTarget.dataset.fb) { e.currentTarget.dataset.fb = '1'; e.currentTarget.src = `/images/${result.id}.webp`; } }} alt={`AFA #${result.id}`} width="256" height="256" />
+                <img
+                  className="blur-image"
+                  src={`/hires/${result.id}.webp`}
+                  onError={(e) => {
+                    const stage = e.currentTarget.dataset.fb || '';
+                    if (!stage) {
+                      e.currentTarget.dataset.fb = 'api';
+                      e.currentTarget.src = `/api/afa-image?tokenId=${result.id}`;
+                    } else if (stage === 'api') {
+                      e.currentTarget.dataset.fb = 'thumb';
+                      e.currentTarget.src = `/images/${result.id}.webp`;
+                    }
+                  }}
+                  alt={`AFA #${result.id}`}
+                  width="256"
+                  height="256"
+                />
                 <p className="blur-caption">AFA #{result.id} is <span className="blur-status-minted">minted</span>.</p>
                 <a className="blur-cta" href={EDITOR_URL(result.id)} target="_blank" rel="noopener noreferrer" onClick={() => track('open_editor', result.id)}>Open in the editor</a>
               </>

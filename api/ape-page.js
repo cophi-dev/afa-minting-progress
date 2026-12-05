@@ -20,7 +20,8 @@ export const renderApePage = ({ id, minted, version = '3', source = 'direct' }) 
   const url = `${SITE}/ape/${id}`;
   const og = `${SITE}/api/og-ape?id=${id}&v=${minted ? 'm' : 'u'}${version}`;
   const image = minted ? `/hires/${id}.webp` : `/api/blur-preview?id=${id}`;
-  const fallback = `/images/${id}.webp`;
+  const serverFallback = `/api/afa-image?tokenId=${id}`;
+  const thumbFallback = `/images/${id}.webp`;
   const cta = minted
     ? `<a class="cta"${pingAttr('open_editor', id, source)} href="https://afa-editor.app/?tokenId=${id}&utm_source=afa-progress&utm_medium=referral&utm_campaign=ape-page">Open in the editor</a>`
     : `<a class="cta"${pingAttr('mint_cta_click', id, source)} href="https://www.apefacingapes.com/claim?utm_source=afa-progress&utm_medium=referral&utm_campaign=ape-page" rel="noopener">Mint to reveal</a><a class="hint" href="https://www.apefacingapes.com/" rel="noopener">on apefacingapes.com ↗</a>`;
@@ -67,7 +68,7 @@ export const renderApePage = ({ id, minted, version = '3', source = 'direct' }) 
 <body>
 <header><a href="/" aria-label="AFA Mint Progress"><img src="/logo-mark.png" alt="Ape Facing Apes" /></a><a class="nav" href="/">Mint Progress</a></header>
 <main>
-<img class="ape" src="${image}" alt="${esc(title)}" width="320" height="320" onerror="if(!this.dataset.fb){this.dataset.fb=1;this.src='${minted ? fallback : '/placeholder.png'}'}" />
+<img class="ape" src="${image}" alt="${esc(title)}" width="320" height="320" fetchpriority="high" onerror="${minted ? `if(!this.dataset.fb){this.dataset.fb='api';this.src='${serverFallback}'}else if(this.dataset.fb==='api'){this.dataset.fb='thumb';this.src='${thumbFallback}'}` : `if(!this.dataset.fb){this.dataset.fb=1;this.src='/placeholder.png'}`}" />
 <h1>${esc(title)}</h1>
 <p>${minted ? `AFA #${id} is <span class="status">minted</span>. Open it in the editor and dress it up.` : 'Mint to reveal this Ape Facing Ape.'}</p>
 ${cta}
