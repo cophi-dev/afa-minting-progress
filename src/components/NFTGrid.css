@@ -87,6 +87,12 @@ html, body, #root {
   transition: opacity 0.15s ease, box-shadow 0.15s ease;
 }
 
+.nft-cell:focus-visible {
+  outline: 2px solid #f5c542;
+  outline-offset: -2px;
+  z-index: 2;
+}
+
 .nft-cell img {
   display: block;
   width: 100%;

@@ -32,12 +32,20 @@
 .ape-card-img.is-blurred { filter: blur(22px); transform: scale(1.1); }
 .ape-card-hires { opacity: 0; }
 .ape-card-hires.is-ready { opacity: 1; }
-.ape-card-loading {
+.ape-card-loading,
+.ape-card-retry {
   position: absolute; left: 50%; bottom: 16px; transform: translateX(-50%);
-  padding: 6px 12px; border-radius: 999px; background: rgba(11, 11, 12, 0.7);
+  padding: 6px 12px; border-radius: 999px; background: rgba(11, 11, 12, 0.78);
   font-family: var(--font-label); font-weight: 600; font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase;
-  color: rgba(244, 244, 245, 0.8); white-space: nowrap;
+  color: rgba(244, 244, 245, 0.85); white-space: nowrap;
 }
+.ape-card-retry {
+  border: 1px solid rgba(245, 197, 66, 0.55);
+  color: #f5c542;
+  cursor: pointer;
+}
+.ape-card-retry:hover { background: rgba(11, 11, 12, 0.92); color: #ffd45e; }
+.ape-card-retry:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 .ape-card-body { display: flex; flex-direction: column; gap: 16px; padding: 28px 24px 24px; overflow-y: auto; }
 .ape-card-head { display: flex; flex-direction: column; gap: 6px; padding-right: 40px; }
 .ape-card-title {

@@ -15,7 +15,10 @@ import './ApeDetailsModal.css';
 import { track } from '../utils/track';
 
 const MIN_HIRES_DIMENSION = 256;
-const HIRES_BLUR_TIMEOUT_MS = 6000;
+const HIRES_MAX_RETRIES = 2;
+const HIRES_RETRY_BASE_MS = 1200;
+const getGaeHiresFallbackUrl = (tokenId) =>
+  `https://afa-editor.ew.r.appspot.com/api/get-asset?tokenId=${tokenId}&assetType=AFA&size=768`;
 
 const formatMintDate = (iso) => new Date(iso).toLocaleDateString('en-US', {
   month: 'short',
@@ -29,17 +32,20 @@ const ApeDetailsModal = ({ open, onClose, apeData }) => {
   const [hiresUrl, setHiresUrl] = useState(null);
   const [hiresReady, setHiresReady] = useState(false);
   const [hiresPending, setHiresPending] = useState(false);
+  const [hiresFailed, setHiresFailed] = useState(false);
   const [traitsOpen, setTraitsOpen] = useState(false);
   const currentTokenRef = useRef(null);
-  const timerRef = useRef(null);
+  const retryTimerRef = useRef(null);
+  const retryCountRef = useRef(0);
 
   const stopPending = useCallback(() => setHiresPending(false), []);
 
   useEffect(() => {
-    if (timerRef.current) {
-      clearTimeout(timerRef.current);
-      timerRef.current = null;
+    if (retryTimerRef.current) {
+      clearTimeout(retryTimerRef.current);
+      retryTimerRef.current = null;
     }
+    retryCountRef.current = 0;
     if (!open || !apeData) {
       currentTokenRef.current = null;
       setBaycMetadata(null);
@@ -47,6 +53,7 @@ const ApeDetailsModal = ({ open, onClose, apeData }) => {
       setHiresUrl(null);
       setHiresReady(false);
       setHiresPending(false);
+      setHiresFailed(false);
       return undefined;
     }
 
@@ -58,6 +65,7 @@ const ApeDetailsModal = ({ open, onClose, apeData }) => {
     setHiresUrl(null);
     setHiresReady(false);
     setHiresPending(isMinted);
+    setHiresFailed(false);
     setTraitsOpen(isMinted && window.matchMedia('(min-width: 900px)').matches);
     setBaycMetadata(getBaycMetadata(tokenId) ?? null);
 
@@ -66,9 +74,6 @@ const ApeDetailsModal = ({ open, onClose, apeData }) => {
       .catch(() => {});
 
     if (isMinted) {
-      // Never keep a minted ape blurred: after the timeout the thumbnail shows sharp
-      // and the hi-res still fades in when it arrives.
-      timerRef.current = window.setTimeout(stopPending, HIRES_BLUR_TIMEOUT_MS);
       hasLocalHires(tokenId).then((local) => {
         if (!cancelled) setHiresUrl(local ? getAfaLocalHiresUrl(tokenId) : getAfaServerHiresUrl(tokenId));
       });
@@ -76,9 +81,9 @@ const ApeDetailsModal = ({ open, onClose, apeData }) => {
 
     return () => {
       cancelled = true;
-      if (timerRef.current) {
-        clearTimeout(timerRef.current);
-        timerRef.current = null;
+      if (retryTimerRef.current) {
+        clearTimeout(retryTimerRef.current);
+        retryTimerRef.current = null;
       }
     };
   }, [open, apeData, stopPending]);
@@ -119,19 +124,52 @@ const ApeDetailsModal = ({ open, onClose, apeData }) => {
   const handleHiresLoad = (event) => {
     const img = event.currentTarget;
     if (isStale(img)) return;
-    if (img.naturalWidth >= MIN_HIRES_DIMENSION) setHiresReady(true);
+    if (img.naturalWidth >= MIN_HIRES_DIMENSION) {
+      setHiresReady(true);
+      setHiresFailed(false);
+    }
     stopPending();
   };
 
   const handleHiresError = (event) => {
     const img = event.currentTarget;
     if (isStale(img)) return;
-    if (isLocalHiresSrc(img.currentSrc || img.src)) {
-      setHiresUrl(getAfaServerHiresUrl(apeData.tokenId));
+    const src = img.currentSrc || img.src || '';
+    const tokenId = apeData.tokenId;
+
+    if (isLocalHiresSrc(src)) {
+      retryCountRef.current = 0;
+      setHiresUrl(getAfaServerHiresUrl(tokenId));
       return;
     }
+
+    if (src.includes('/api/afa-image')) {
+      if (retryCountRef.current < HIRES_MAX_RETRIES) {
+        retryCountRef.current += 1;
+        const attempt = retryCountRef.current;
+        retryTimerRef.current = window.setTimeout(() => {
+          if (currentTokenRef.current !== tokenId) return;
+          setHiresUrl(`${getAfaServerHiresUrl(tokenId)}&r=${attempt}`);
+        }, HIRES_RETRY_BASE_MS * attempt);
+        return;
+      }
+      // Fall back to GAE compositor if /api/afa-image (IPFS) failed after retries.
+      setHiresUrl(getGaeHiresFallbackUrl(tokenId));
+      return;
+    }
+
     setHiresUrl(null);
+    setHiresFailed(true);
     stopPending();
+  };
+
+  const handleManualRetry = () => {
+    if (!apeData) return;
+    retryCountRef.current = 0;
+    setHiresFailed(false);
+    setHiresReady(false);
+    setHiresPending(true);
+    setHiresUrl(`${getAfaServerHiresUrl(apeData.tokenId)}&r=${Date.now()}`);
   };
 
   const handleBaseError = (event) => {
@@ -145,7 +183,8 @@ const ApeDetailsModal = ({ open, onClose, apeData }) => {
 
   const { tokenId, isMinted } = apeData;
   const title = isMinted ? `AFA #${tokenId}` : `Ape #${tokenId}`;
-  const blurred = !isMinted || (hiresPending && !hiresReady);
+  // Never blur already-minted apes: show the crisp thumbnail immediately while full-res fades in.
+  const blurred = !isMinted;
   const attributes = baycMetadata?.attributes ?? [];
   const holder = apeData.ens || shortAddress(apeData.owner);
 
@@ -155,7 +194,9 @@ const ApeDetailsModal = ({ open, onClose, apeData }) => {
         <article
           className={`ape-card ${isMinted ? 'is-minted' : 'is-unminted'}`}
           onClick={(event) => event.stopPropagation()}
-          role="presentation"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="ape-card-title"
         >
           <button type="button" className="ape-card-close" onClick={onClose} aria-label="Close">
             <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
@@ -179,12 +220,19 @@ const ApeDetailsModal = ({ open, onClose, apeData }) => {
                 className={`ape-card-img ape-card-hires${hiresReady ? ' is-ready' : ''}`}
                 src={hiresUrl}
                 alt=""
+                fetchPriority="high"
+                decoding="async"
                 onLoad={handleHiresLoad}
                 onError={handleHiresError}
               />
             )}
             {isMinted && hiresPending && !hiresReady && (
-              <span className="ape-card-loading" aria-live="polite">Loading full artwork…</span>
+              <span className="ape-card-loading" role="status" aria-live="polite">Loading full quality…</span>
+            )}
+            {isMinted && hiresFailed && !hiresReady && (
+              <button type="button" className="ape-card-retry" onClick={handleManualRetry}>
+                Full quality unavailable · Retry
+              </button>
             )}
           </div>
 
