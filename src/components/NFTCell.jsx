@@ -1,4 +1,4 @@
-import React, { memo } from 'react';
+import React, { memo, useEffect, useRef } from 'react';
 import {
   getAfaThumbnailUrl,
   getAfaThumbnailFallbackUrl,
@@ -7,6 +7,7 @@ import {
   ipfsToHttpUrl,
   setAfaIpfsImageSrc,
   tryNextAfaIpfsGateway,
+  warmAfaHires,
 } from '../utils/imageUrls';
 import { getBaycMetadataAsync } from '../data/baycMetadata';
 import { markImageCached } from '../utils/imageCache';
@@ -29,6 +30,29 @@ const NFTCell = memo(({
 }) => {
   const src = getImageSrc(tokenId, showBayc);
   const fallbackSrc = getFallbackSrc(tokenId, showBayc);
+  const hoverTimerRef = useRef(null);
+
+  useEffect(() => () => {
+    if (hoverTimerRef.current) clearTimeout(hoverTimerRef.current);
+  }, []);
+
+  const handleMouseEnter = () => {
+    if (!isMinted || showBayc) return;
+    hoverTimerRef.current = setTimeout(() => {
+      warmAfaHires(tokenId);
+    }, 120);
+  };
+
+  const handleMouseLeave = () => {
+    if (hoverTimerRef.current) {
+      clearTimeout(hoverTimerRef.current);
+      hoverTimerRef.current = null;
+    }
+  };
+
+  const handleFocus = () => {
+    if (isMinted && !showBayc) warmAfaHires(tokenId);
+  };
 
   const handleImageError = async (e) => {
     const img = e.target;
@@ -91,6 +115,9 @@ const NFTCell = memo(({
       aria-label={`Inspect AFA #${tokenId}, ${isMinted ? 'minted' : 'not minted'}`}
       onKeyDown={handleKeyDown}
       onKeyUp={handleKeyUp}
+      onMouseEnter={handleMouseEnter}
+      onMouseLeave={handleMouseLeave}
+      onFocus={handleFocus}
       style={{ width: zoom, height: zoom, '--cell-zoom': zoom }}
     >
       <img

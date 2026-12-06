@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { warmAfaHires } from '../utils/imageUrls';
 import './LatestMintsStrip.css';
 
 const timeAgo = (unix) => {
@@ -45,7 +46,13 @@ const LatestMintsStrip = ({ onMintClick, limit = 8, latest: provided = null }) =
       <ol className="latest-strip-list">
         {latest.map((mint) => (
           <li key={mint.token_id}>
-            <button type="button" className="latest-strip-item" onClick={() => onMintClick?.(mint.token_id)}>
+            <button
+              type="button"
+              className="latest-strip-item"
+              onClick={() => onMintClick?.(mint.token_id)}
+              onMouseEnter={() => warmAfaHires(mint.token_id)}
+              onFocus={() => warmAfaHires(mint.token_id)}
+            >
               <img src={`/images/${mint.token_id}.webp`} alt="" width="40" height="40" loading="lazy" />
               <span className="latest-strip-copy">
                 <span className="latest-strip-id">#{mint.token_id}</span>

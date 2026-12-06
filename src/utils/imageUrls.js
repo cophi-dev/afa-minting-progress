@@ -270,3 +270,15 @@ export const setAfaIpfsImageSrc = async (img, tokenId, isMinted) => {
 };
 
 export const preloadImage = (url) => preloadImageCached(url).then(() => undefined);
+
+const warmedTokens = new Set();
+
+/** Preload full-resolution artwork for a minted AFA (deduplicated per session). */
+export const warmAfaHires = (tokenId) => {
+  const key = String(tokenId);
+  if (warmedTokens.has(key)) return;
+  warmedTokens.add(key);
+  hasLocalHires(tokenId)
+    .then((local) => preloadImage(local ? getAfaLocalHiresUrl(tokenId) : getAfaServerHiresUrl(tokenId)))
+    .catch(() => { warmedTokens.delete(key); });
+};

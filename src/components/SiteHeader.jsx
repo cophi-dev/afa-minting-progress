@@ -1,11 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
 import {
-  getAfaLocalHiresUrl,
-  getAfaServerHiresUrl,
-  hasLocalHires,
-  preloadImage,
   setAfaIpfsImageSrc,
   tryNextAfaIpfsGateway,
+  warmAfaHires,
 } from '../utils/imageUrls';
 import { claimUrl } from '../constants/links';
 import './SiteHeader.css';
@@ -101,12 +98,6 @@ const readDetailsOpen = () => {
   }
 };
 
-const warmHires = (tokenId) => {
-  hasLocalHires(tokenId).then((local) => {
-    preloadImage(local ? getAfaLocalHiresUrl(tokenId) : getAfaServerHiresUrl(tokenId));
-  });
-};
-
 const SiteHeader = ({
   mintedCount = 0,
   mintDataLoading = false,
@@ -198,8 +189,8 @@ const SiteHeader = ({
                     type="button"
                     className="latest-line-item"
                     onClick={() => onMintClick?.(mint.token_id)}
-                    onMouseEnter={() => warmHires(mint.token_id)}
-                    onFocus={() => warmHires(mint.token_id)}
+                    onMouseEnter={() => warmAfaHires(mint.token_id)}
+                    onFocus={() => warmAfaHires(mint.token_id)}
                     aria-label={`AFA #${mint.token_id}`}
                     title={`AFA #${mint.token_id}`}
                   >
