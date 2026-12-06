@@ -17,7 +17,7 @@
 
 .control-panel.desktop.docked,
 .control-panel.desktop {
-  max-width: 280px;
+  max-width: 340px;
 }
 
 .control-panel-trait-section {
@@ -167,11 +167,12 @@
     left: 0 !important;
     right: 0 !important;
     width: 100% !important;
-    bottom: var(--site-tools-offset, 44px) !important;
-    box-shadow: 0 -12px 40px rgba(0, 0, 0, 0.38) !important;
-    border: 1px solid rgba(255, 255, 255, 0.12) !important;
+    max-width: 100% !important;
+    bottom: calc(var(--site-tools-offset, 54px) + 6px) !important;
+    box-shadow: 0 -12px 40px rgba(0, 0, 0, 0.48) !important;
+    border: 1px solid rgba(255, 255, 255, 0.14) !important;
     border-bottom: none !important;
-    background: rgba(16, 18, 22, 0.82) !important;
+    background: rgba(16, 18, 22, 0.88) !important;
     backdrop-filter: blur(20px);
     -webkit-backdrop-filter: blur(20px);
     animation: slideUp 0.28s cubic-bezier(0.4, 0, 0.2, 1);

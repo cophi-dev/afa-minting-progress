@@ -1,5 +1,12 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { setAfaIpfsImageSrc, tryNextAfaIpfsGateway } from '../utils/imageUrls';
+import {
+  getAfaLocalHiresUrl,
+  getAfaServerHiresUrl,
+  hasLocalHires,
+  preloadImage,
+  setAfaIpfsImageSrc,
+  tryNextAfaIpfsGateway,
+} from '../utils/imageUrls';
 import { claimUrl } from '../constants/links';
 import './SiteHeader.css';
 import { track } from '../utils/track';
@@ -94,6 +101,12 @@ const readDetailsOpen = () => {
   }
 };
 
+const warmHires = (tokenId) => {
+  hasLocalHires(tokenId).then((local) => {
+    preloadImage(local ? getAfaLocalHiresUrl(tokenId) : getAfaServerHiresUrl(tokenId));
+  });
+};
+
 const SiteHeader = ({
   mintedCount = 0,
   mintDataLoading = false,
@@ -143,7 +156,7 @@ const SiteHeader = ({
     <header className={`site-header${detailsOpen ? ' details-open' : ''}`} ref={headerRef}>
       <div className="site-header-row">
         <a className="site-brand" href="/" aria-label="AFA Mint Progress home">
-          <img className="site-logo" src="/logo-mark.png" alt="Ape Facing Apes" width="48" height="41" />
+          <img className="site-logo" src="/logo-mark.png" alt="Ape Facing Apes" width="48" height="41" decoding="sync" fetchPriority="high" />
           <h1 className="site-title">Mint Progress</h1>
         </a>
 
@@ -185,6 +198,8 @@ const SiteHeader = ({
                     type="button"
                     className="latest-line-item"
                     onClick={() => onMintClick?.(mint.token_id)}
+                    onMouseEnter={() => warmHires(mint.token_id)}
+                    onFocus={() => warmHires(mint.token_id)}
                     aria-label={`AFA #${mint.token_id}`}
                     title={`AFA #${mint.token_id}`}
                   >

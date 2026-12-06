@@ -371,24 +371,28 @@ const ControlPanel = ({
       elevation={0}
       sx={{
         position: docked ? 'relative' : 'fixed',
-        top: isMobile ? 'auto' : 'calc(var(--site-header-offset, 108px) + 8px)',
-        bottom: isMobile ? 'var(--site-tools-offset, 44px)' : 'auto',
-        right: isMobile ? 0 : 8,
-        left: isMobile ? 0 : 'auto',
-        width: isMobile ? '100%' : 300,
+        top: 'auto',
+        bottom: isMobile
+          ? 'calc(var(--site-tools-offset, 54px) + 6px)'
+          : 'calc(var(--site-tools-offset, 64px) + 12px)',
+        right: isMobile ? 0 : 'auto',
+        left: isMobile ? 0 : '50%',
+        transform: isMobile || docked ? 'none' : 'translateX(-50%)',
+        width: isMobile ? '100%' : 'min(340px, calc(100vw - 24px))',
+        maxWidth: isMobile ? '100%' : '340px',
         maxHeight: isMobile
           ? 'min(68dvh, 580px)'
-          : 'calc(100vh - var(--site-header-offset, 108px) - var(--site-tools-offset, 44px) - 24px)',
+          : 'calc(100dvh - var(--site-header-offset, 108px) - var(--site-tools-offset, 64px) - 32px)',
         overflow: 'auto',
-        bgcolor: 'rgba(16, 18, 22, 0.78)',
+        bgcolor: 'rgba(16, 18, 22, 0.86)',
         backdropFilter: 'blur(20px)',
         WebkitBackdropFilter: 'blur(20px)',
-        border: '1px solid rgba(255, 255, 255, 0.12)',
+        border: '1px solid rgba(255, 255, 255, 0.14)',
         zIndex: docked ? 'auto' : 1600,
         borderRadius: isMobile ? '16px 16px 0 0' : '16px',
         boxShadow: isMobile
-          ? '0 -12px 40px rgba(0, 0, 0, 0.38)'
-          : '0 18px 48px rgba(0, 0, 0, 0.4)',
+          ? '0 -12px 40px rgba(0, 0, 0, 0.48)'
+          : '0 18px 48px rgba(0, 0, 0, 0.5)',
         paddingBottom: 0,
       }}
     >
@@ -469,7 +473,7 @@ const ControlPanel = ({
           )}
         </Box>
 
-        <Box sx={{ pb: isMobile ? 0.5 : 0 }}>{panelContent}</Box>
+        <Box sx={{ pb: isMobile ? 2 : 0.5 }}>{panelContent}</Box>
       </Box>
     </Paper>
       )}

@@ -29,7 +29,7 @@ const TRAIT_TYPE_SHORT = {
 
 const formatMatchLabel = (matchCount, activeFilterCount) => {
   if (activeFilterCount === 0) {
-    return `Browse all ${TOTAL_APES.toLocaleString()} apes`;
+    return `Browse all ${TOTAL_APES.toLocaleString('en-US')} apes`;
   }
   const n = matchCount ?? 0;
   return `${n.toLocaleString()} ${n === 1 ? 'ape' : 'apes'} match`;

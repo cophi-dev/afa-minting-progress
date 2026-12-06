@@ -121,9 +121,11 @@
   display: flex;
   gap: 4px;
   margin: 0;
-  padding: 0;
+  padding: 0 12px 0 0;
   list-style: none;
   overflow: hidden;
+  -webkit-mask-image: linear-gradient(90deg, #000 84%, transparent);
+          mask-image: linear-gradient(90deg, #000 84%, transparent);
 }
 
 .latest-line-item {
@@ -405,13 +407,16 @@
 .cta-dest:hover { color: #fff; text-decoration: underline; }
 .trust-line {
   margin: 4px 0 0; padding: 0; align-self: flex-start; width: 100%; text-align: left; font-family: 'Barlow', ui-sans-serif, system-ui, sans-serif;
-  font-size: 12px; line-height: 1.4; color: rgba(255,255,255,0.5);
+  font-size: 12px; line-height: 1.4; color: rgba(244, 244, 245, 0.72);
 }
 .trust-about {
-  background: none; border: 0; padding: 0; font: inherit; color: inherit;
-  text-decoration: underline; cursor: pointer;
+  background: none; border: 0; padding: 0; font: inherit; color: #fff;
+  text-decoration: underline; text-underline-offset: 2px; cursor: pointer; white-space: nowrap;
 }
-.trust-about:hover { color: inherit; }
+.trust-about:hover { color: #f5c542; }
+@media (max-width: 768px) {
+  .trust-line { font-size: 11px; line-height: 1.35; }
+}
 .site-about {
   margin: 8px 0 0; padding: 10px 12px; border: 1px solid rgba(255,255,255,0.08); border-radius: 8px;
   font-family: 'Barlow', ui-sans-serif, system-ui, sans-serif; font-size: 13px; line-height: 1.5;
