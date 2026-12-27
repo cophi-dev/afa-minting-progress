@@ -102,7 +102,7 @@ const BlurLookup = ({ open, onClose, mintedIds }) => {
               <>
                 <img className="blur-image is-blurred" src={`/api/blur-preview?id=${result.id}`} alt={`Blurred preview of AFA #${result.id}`} width="256" height="256" />
                 <p className="blur-caption">AFA #{result.id}: Mint to reveal.</p>
-                <a className="blur-cta" href={MINT_URL} target="_blank" rel="noopener noreferrer" onClick={() => track('mint_cta_click', result.id)}>Mint on apefacingapes.com</a>
+                <a className="blur-cta" href={MINT_URL} target="_blank" rel="noopener noreferrer" onClick={() => track('mint_cta_click', result.id)}>Mint on afa-editor.app</a>
               </>
             )}
             <a className="blur-share" onClick={() => track('share', 'x')} href={`https://x.com/intent/post?text=${encodeURIComponent(`${result.minted ? `Ape #${result.id} is facing you.` : `Ape #${result.id} is still looking the other way.`} @ApeFacingApes\n\nhttps://afa-mint-progress.vercel.app/ape/${result.id}?utm_source=x&utm_medium=social&utm_campaign=see-your-afa`)}`} target="_blank" rel="noopener noreferrer">Share on X</a>
