@@ -241,7 +241,7 @@ const SiteHeader = ({
           </p>
           <p>
             Minting happens only on the official site:{' '}
-            <a href="https://www.apefacingapes.com/" target="_blank" rel="noopener noreferrer">apefacingapes.com ↗</a>
+            <a href="https://afa-editor.app/claim" target="_blank" rel="noopener noreferrer">afa-editor.app ↗</a>
             {' · '}
             <a href="https://x.com/ApeFacingApes" target="_blank" rel="noopener noreferrer">@ApeFacingApes ↗</a>
           </p>

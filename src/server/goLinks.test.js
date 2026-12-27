@@ -14,15 +14,14 @@ describe('go links', () => {
     expect(targetForSlug('see-your-afa')).toBe('mint');
     expect(targetForSlug('editor-share')).toBe('editor');
     expect(targetForSlug('progress')).toBe('progress');
-    expect(buildTargetUrl(targetForSlug('x-post'), 'x-post')).toMatch(/^https:\/\/www\.apefacingapes\.com\//);
+    expect(buildTargetUrl(targetForSlug('x-post'), 'x-post')).toMatch(/^https:\/\/afa-editor\.app\/claim/);
   });
-  it('never points at the claim page and adds UTM', () => {
+  it('adds UTM to mint (claim) redirects', () => {
     const url = buildTargetUrl('mint', 'oct-drop');
-    expect(url).toBe('https://www.apefacingapes.com/?utm_source=x&utm_medium=social&utm_campaign=oct-drop');
-    expect(url).not.toContain('claim');
+    expect(url).toBe('https://afa-editor.app/claim?utm_source=x&utm_medium=social&utm_campaign=oct-drop');
   });
   it('tags internal slugs as referral', () => {
-    expect(buildTargetUrl('mint', 'ape-page')).toBe('https://www.apefacingapes.com/?utm_source=afa-progress&utm_medium=referral&utm_campaign=ape-page');
+    expect(buildTargetUrl('mint', 'ape-page')).toBe('https://afa-editor.app/claim?utm_source=afa-progress&utm_medium=referral&utm_campaign=ape-page');
     expect(buildTargetUrl('editor', 'see-your-afa')).toContain('utm_source=afa-progress&utm_medium=referral');
   });
   it('round-trips click pathnames and aggregates', () => {

@@ -10,6 +10,7 @@ import {
   hasLocalHires,
   isLocalHiresSrc,
 } from '../utils/imageUrls';
+import { AFA_CLAIM_URL } from '../constants/editor';
 import { claimUrl, shortAddress } from '../constants/links';
 import './ApeDetailsModal.css';
 import { track } from '../utils/track';
@@ -289,8 +290,8 @@ const ApeDetailsModal = ({ open, onClose, apeData }) => {
                 >
                   Mint to reveal
                 </a>
-                <a className="cta-dest" href="https://www.apefacingapes.com/" target="_blank" rel="noopener noreferrer">
-                  on apefacingapes.com ↗
+                <a className="cta-dest" href={AFA_CLAIM_URL} target="_blank" rel="noopener noreferrer">
+                  on afa-editor.app ↗
                 </a>
               </>
             )}

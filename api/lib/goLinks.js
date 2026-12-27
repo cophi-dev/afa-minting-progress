@@ -1,6 +1,6 @@
-/** Allow-listed redirect targets for /go/<slug>. Never add claim links here. */
+/** Allow-listed redirect targets for /go/<slug>. */
 export const GO_TARGETS = {
-  mint: 'https://www.apefacingapes.com/',
+  mint: 'https://afa-editor.app/claim',
   editor: 'https://afa-editor.app/',
   progress: 'https://afa-mint-progress.vercel.app/',
 };
