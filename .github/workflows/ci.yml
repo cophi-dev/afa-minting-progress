@@ -1,0 +1,45 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test-and-build:
+    name: Test and build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+
+  no-tracked-ds-store:
+    name: No tracked .DS_Store
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash scripts/ci/check-tracked-ds-store.sh
+
+  pr-title-guard:
+    name: PR title guard
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Block DO NOT MERGE / NICHT MERGEN titles
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          LABELS_JSON: ${{ toJSON(github.event.pull_request.labels) }}
+        run: node scripts/ci/check-pr-title.mjs
